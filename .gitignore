@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.h5
+venv/
+data/train/
+data/validation/
+.DS_Store
