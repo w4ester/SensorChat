@@ -68,3 +68,29 @@ def create_generators(data_dir):
     )
 
     return train_gen, val_gen
+
+
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description='Train SensorChat classifier')
+    parser.add_argument('--data_dir', default='./data')
+    parser.add_argument('--epochs', type=int, default=10)
+    args = parser.parse_args()
+
+    model = build_model()
+    train_gen, val_gen = create_generators(args.data_dir)
+
+    model.fit_generator(
+        train_gen,
+        steps_per_epoch=train_gen.samples // BATCH_SIZE,
+        epochs=args.epochs,
+        validation_data=val_gen,
+        validation_steps=val_gen.samples // BATCH_SIZE,
+    )
+
+    model.save('model.h5')
+    print("Model saved to model.h5")
+
+if __name__ == '__main__':
+    main()
