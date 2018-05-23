@@ -6,3 +6,9 @@ Put photos in subdirectories by category:
       broken_sidewalk/
       blocked_ramp/
       clear_path/
+
+Tips for collecting photos:
+  - Use your phone camera
+  - Vary the angle and distance
+  - Include different lighting conditions
+  - Get photos from different neighborhoods
