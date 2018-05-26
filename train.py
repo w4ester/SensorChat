@@ -4,14 +4,19 @@ Transfer learning with MobileNetV2
 """
 
 import os
+import argparse
+
 from tensorflow.keras.applications import MobileNetV2
 from tensorflow.keras.layers import Dense, GlobalAveragePooling2D
 from tensorflow.keras.models import Model
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 IMG_SIZE = 224
+BATCH_SIZE = 16
+CLASSES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
+NUM_CLASSES = len(CLASSES)
 
 def build_model():
-    """Build transfer learning model."""
     base_model = MobileNetV2(
         weights='imagenet',
         include_top=False,
@@ -20,7 +25,7 @@ def build_model():
 
     x = base_model.output
     x = GlobalAveragePooling2D()(x)
-    predictions = Dense(3, activation='softmax')(x)
+    predictions = Dense(NUM_CLASSES, activation='softmax')(x)
 
     model = Model(inputs=base_model.input, outputs=predictions)
 
@@ -32,24 +37,15 @@ def build_model():
         loss='categorical_crossentropy',
         metrics=['accuracy']
     )
-
     return model
 
-if __name__ == '__main__':
-    model = build_model()
-    print("Model built")
-    print("Trainable params:", sum(p.numpy().size for p in model.trainable_weights))
-
-
-CLASSES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
-BATCH_SIZE = 16
-
 def create_generators(data_dir):
-    """Set up training data pipeline."""
-    from tensorflow.keras.preprocessing.image import ImageDataGenerator
-
-    train_datagen = ImageDataGenerator(rescale=1.0/255)
-    val_datagen = ImageDataGenerator(rescale=1.0/255)
+    train_datagen = ImageDataGenerator(
+        rescale=1.0 / 255,
+        rotation_range=15,
+        horizontal_flip=True,
+    )
+    val_datagen = ImageDataGenerator(rescale=1.0 / 255)
 
     train_gen = train_datagen.flow_from_directory(
         os.path.join(data_dir, 'train'),
@@ -58,7 +54,6 @@ def create_generators(data_dir):
         class_mode='categorical',
         classes=CLASSES
     )
-
     val_gen = val_datagen.flow_from_directory(
         os.path.join(data_dir, 'validation'),
         target_size=(IMG_SIZE, IMG_SIZE),
@@ -66,16 +61,13 @@ def create_generators(data_dir):
         class_mode='categorical',
         classes=CLASSES
     )
-
     return train_gen, val_gen
 
-
-import argparse
-
 def main():
-    parser = argparse.ArgumentParser(description='Train SensorChat classifier')
+    parser = argparse.ArgumentParser(description='Train SensorChat')
     parser.add_argument('--data_dir', default='./data')
     parser.add_argument('--epochs', type=int, default=10)
+    parser.add_argument('--output', default='model.h5')
     args = parser.parse_args()
 
     model = build_model()
@@ -89,8 +81,8 @@ def main():
         validation_steps=val_gen.samples // BATCH_SIZE,
     )
 
-    model.save('model.h5')
-    print("Model saved to model.h5")
+    model.save(args.output)
+    print("Saved to {}".format(args.output))
 
 if __name__ == '__main__':
     main()
