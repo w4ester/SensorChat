@@ -10,6 +10,7 @@ from tensorflow.keras.applications import MobileNetV2
 from tensorflow.keras.layers import Dense, GlobalAveragePooling2D, Dropout
 from tensorflow.keras.models import Model
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.callbacks import EarlyStopping
 
 IMG_SIZE = 224
 BATCH_SIZE = 16
@@ -75,12 +76,17 @@ def main():
     model = build_model()
     train_gen, val_gen = create_generators(args.data_dir)
 
+    callbacks = [
+        EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True)
+    ]
+
     model.fit_generator(
         train_gen,
         steps_per_epoch=train_gen.samples // BATCH_SIZE,
         epochs=args.epochs,
         validation_data=val_gen,
         validation_steps=val_gen.samples // BATCH_SIZE,
+        callbacks=callbacks
     )
 
     model.save(args.output)
