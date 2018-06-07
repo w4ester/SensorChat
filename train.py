@@ -45,7 +45,9 @@ def build_model():
 def create_generators(data_dir):
     train_datagen = ImageDataGenerator(
         rescale=1.0 / 255,
-        rotation_range=15,
+        rotation_range=20,
+        width_shift_range=0.2,
+        height_shift_range=0.2,
         horizontal_flip=True,
     )
     val_datagen = ImageDataGenerator(rescale=1.0 / 255)
