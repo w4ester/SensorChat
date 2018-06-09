@@ -36,7 +36,7 @@ def build_model():
         layer.trainable = False
 
     model.compile(
-        optimizer='adam',
+        optimizer='rmsprop',
         loss='categorical_crossentropy',
         metrics=['accuracy']
     )
