@@ -49,6 +49,7 @@ def create_generators(data_dir):
         width_shift_range=0.2,
         height_shift_range=0.2,
         horizontal_flip=True,
+        fill_mode='nearest'
     )
     val_datagen = ImageDataGenerator(rescale=1.0 / 255)
 
