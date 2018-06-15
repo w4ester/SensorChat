@@ -72,7 +72,7 @@ def create_generators(data_dir):
 def main():
     parser = argparse.ArgumentParser(description='Train SensorChat')
     parser.add_argument('--data_dir', default='./data')
-    parser.add_argument('--epochs', type=int, default=10)
+    parser.add_argument('--epochs', type=int, default=15)
     parser.add_argument('--output', default='model.h5')
     args = parser.parse_args()
 
