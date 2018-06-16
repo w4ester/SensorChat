@@ -80,7 +80,7 @@ def main():
     train_gen, val_gen = create_generators(args.data_dir)
 
     callbacks = [
-        EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True),
+        EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True),
         ModelCheckpoint(args.output, monitor="val_accuracy", save_best_only=True, verbose=1)
     ]
 
