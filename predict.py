@@ -99,6 +99,8 @@ def main():
     parser.add_argument('--model', default='model.h5',
                         help='Path to trained model')
     parser.add_argument('--top', type=int, default=3,
+                        help='Path to trained model')
+    parser.add_argument('--top', type=int, default=3,
                         help='Show top N predictions')
 
     args = parser.parse_args()
