@@ -61,3 +61,25 @@ document.getElementById('file-input').addEventListener('change', function(e) {
 });
 
 loadModel();
+
+// Drag and drop support
+document.body.addEventListener('dragover', function(e) {
+    e.preventDefault();
+});
+document.body.addEventListener('drop', function(e) {
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 0) {
+        var file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/')) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                var preview = document.getElementById('preview');
+                preview.src = ev.target.result;
+                preview.onload = function() {
+                    classify(preview);
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+});
