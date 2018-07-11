@@ -1,19 +1,27 @@
 /**
- * SensorChat - Browser inference with TF.js
+ * SensorChat - Browser-based Accessibility Scanner
+ * Loads TF.js model, classifies images locally.
  */
 
 var model = null;
 var classes = ['blocked_ramp', 'broken_sidewalk', 'clear_path'];
+var classLabels = {
+    'blocked_ramp': 'Blocked Ramp - Obstruction detected',
+    'broken_sidewalk': 'Broken Sidewalk - Damage detected',
+    'clear_path': 'Clear Path - Accessible'
+};
 var IMG_SIZE = 224;
 
 async function loadModel() {
+    var statusEl = document.getElementById('status');
+    statusEl.textContent = 'Loading model...';
     try {
         model = await tf.loadModel('model/model.json');
-        document.getElementById('status').textContent = 'Model ready. Choose an image.';
-        console.log('Model loaded');
+        statusEl.textContent = 'Model ready. Choose an image to scan.';
+        console.log('Model loaded successfully');
     } catch (err) {
-        document.getElementById('status').textContent = 'Error loading model.';
-        console.error('Failed to load model:', err);
+        statusEl.textContent = 'Error loading model. Check that model/ directory exists.';
+        console.error('Model load error:', err);
     }
 }
 
@@ -27,10 +35,9 @@ function preprocessImage(imgElement) {
 }
 
 async function classify(imgElement) {
-    if (!model) {
-        alert('Model not loaded yet');
-        return;
-    }
+    if (!model) { alert('Model not loaded yet.'); return; }
+    var statusEl = document.getElementById('status');
+    statusEl.textContent = 'Analyzing...';
 
     var tensor = preprocessImage(imgElement);
     var predictions = model.predict(tensor);
@@ -38,48 +45,58 @@ async function classify(imgElement) {
     tensor.dispose();
     predictions.dispose();
 
-    var resultsEl = document.getElementById('results');
-    var lines = [];
-    for (var i = 0; i < classes.length; i++) {
-        lines.push(classes[i] + ': ' + (data[i] * 100).toFixed(1) + '%');
-    }
-    resultsEl.textContent = lines.join(' | ');
+    showResults(data);
+    statusEl.textContent = 'Done. Choose another image to scan again.';
 }
 
-document.getElementById('file-input').addEventListener('change', function(e) {
-    var file = e.target.files[0];
-    if (!file) return;
+function showResults(predictions) {
+    var resultsEl = document.getElementById('results');
+    resultsEl.style.display = 'block';
+
+    var bestIdx = 0;
+    var bestConf = 0;
+    for (var i = 0; i < classes.length; i++) {
+        var className = classes[i];
+        var conf = predictions[i];
+        document.getElementById('bar-' + className).style.width = (conf * 100).toFixed(1) + '%';
+        document.getElementById('pct-' + className).textContent = (conf * 100).toFixed(1) + '%';
+        if (conf > bestConf) { bestConf = conf; bestIdx = i; }
+    }
+
+    var bestResult = document.getElementById('best-result');
+    bestResult.textContent = classLabels[classes[bestIdx]] + ' (' + (bestConf * 100).toFixed(1) + '%)';
+}
+
+function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    var preview = document.getElementById('preview');
+    var results = document.getElementById('results');
     var reader = new FileReader();
-    reader.onload = function(ev) {
-        var preview = document.getElementById('preview');
-        preview.src = ev.target.result;
-        preview.onload = function() {
-            classify(preview);
-        };
+    reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        results.style.display = 'none';
+        preview.onload = function() { classify(preview); };
     };
     reader.readAsDataURL(file);
-});
+}
 
-loadModel();
+// UI setup
+document.addEventListener('DOMContentLoaded', function() {
+    var dropZone = document.getElementById('drop-zone');
+    var fileInput = document.getElementById('file-input');
+    var uploadBtn = document.getElementById('upload-btn');
 
-// Drag and drop support
-document.body.addEventListener('dragover', function(e) {
-    e.preventDefault();
-});
-document.body.addEventListener('drop', function(e) {
-    e.preventDefault();
-    if (e.dataTransfer.files.length > 0) {
-        var file = e.dataTransfer.files[0];
-        if (file.type.startsWith('image/')) {
-            var reader = new FileReader();
-            reader.onload = function(ev) {
-                var preview = document.getElementById('preview');
-                preview.src = ev.target.result;
-                preview.onload = function() {
-                    classify(preview);
-                };
-            };
-            reader.readAsDataURL(file);
-        }
-    }
+    uploadBtn.addEventListener('click', function(e) { e.stopPropagation(); fileInput.click(); });
+    fileInput.addEventListener('change', function(e) { handleFile(e.target.files[0]); });
+
+    dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.style.background = 'rgba(233,69,96,0.2)'; });
+    dropZone.addEventListener('dragleave', function() { dropZone.style.background = ''; });
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.style.background = '';
+        if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+
+    loadModel();
 });
