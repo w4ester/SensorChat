@@ -1,24 +1,90 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SensorChat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SensorChat - Accessibility Scanner</title>
     <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
-        h1 { color: #333; }
-        #preview { max-width: 100%; max-height: 300px; }
-        input[type="file"] { margin: 10px 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header { text-align: center; padding: 30px 20px 20px; }
+        .header h1 { font-size: 28px; color: #e94560; margin-bottom: 8px; }
+        .header p { color: #888; font-size: 14px; }
+        .container { width: 100%; max-width: 500px; padding: 0 20px; }
+        .drop-zone {
+            border: 2px dashed #e94560;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .drop-zone:hover { background: rgba(233, 69, 96, 0.1); }
+        .btn {
+            display: inline-block;
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #preview { display: none; width: 100%; max-height: 300px; object-fit: contain; border-radius: 8px; margin: 15px 0; }
+        .results { display: none; background: #16213e; border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .result-item { display: flex; align-items: center; margin: 10px 0; }
+        .result-label { width: 140px; font-size: 14px; }
+        .result-bar-bg { flex: 1; height: 24px; background: #0f3460; border-radius: 4px; overflow: hidden; }
+        .result-bar { height: 100%; background: #e94560; border-radius: 4px; transition: width 0.5s; }
+        .result-pct { width: 50px; text-align: right; font-size: 14px; }
+        .status { text-align: center; color: #888; font-size: 13px; margin: 10px 0; }
+        input[type="file"] { display: none; }
+        .footer { text-align: center; padding: 30px 20px; color: #555; font-size: 12px; }
     </style>
 </head>
 <body>
-    <h1>SensorChat</h1>
-    <p>Accessibility Barrier Scanner</p>
-    <p id="status">Loading model...</p>
-    <input type="file" id="file-input" accept="image/*">
-    <br>
-    <img id="preview">
-    <div id="results"></div>
-
+    <div class="header">
+        <h1>SensorChat</h1>
+        <p>Accessibility Barrier Scanner</p>
+    </div>
+    <div class="container">
+        <div id="status" class="status">Loading model...</div>
+        <div id="drop-zone" class="drop-zone">
+            <p>Drop an image here</p>
+            <p>or</p>
+            <button class="btn" id="upload-btn">Choose Photo</button>
+            <input type="file" id="file-input" accept="image/*">
+        </div>
+        <img id="preview" alt="Selected image">
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="result-label">Blocked Ramp</span>
+                <div class="result-bar-bg"><div class="result-bar" id="bar-blocked_ramp"></div></div>
+                <span class="result-pct" id="pct-blocked_ramp">0%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Broken Sidewalk</span>
+                <div class="result-bar-bg"><div class="result-bar" id="bar-broken_sidewalk"></div></div>
+                <span class="result-pct" id="pct-broken_sidewalk">0%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Clear Path</span>
+                <div class="result-bar-bg"><div class="result-bar" id="bar-clear_path"></div></div>
+                <span class="result-pct" id="pct-clear_path">0%</span>
+            </div>
+            <div class="best-result" id="best-result"></div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>SensorChat - Edge AI for Community Accessibility</p>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@0.12.0/dist/tf.min.js"></script>
     <script src="script.js"></script>
 </body>
