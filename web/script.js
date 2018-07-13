@@ -87,7 +87,11 @@ document.addEventListener('DOMContentLoaded', function() {
     var fileInput = document.getElementById('file-input');
     var uploadBtn = document.getElementById('upload-btn');
 
+    var cameraBtn = document.getElementById('camera-btn');
+    var cameraInput = document.getElementById('camera-input');
     uploadBtn.addEventListener('click', function(e) { e.stopPropagation(); fileInput.click(); });
+    cameraBtn.addEventListener('click', function(e) { e.stopPropagation(); cameraInput.click(); });
+    cameraInput.addEventListener('change', function(e) { handleFile(e.target.files[0]); });
     fileInput.addEventListener('change', function(e) { handleFile(e.target.files[0]); });
 
     dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.style.background = 'rgba(233,69,96,0.2)'; });
