@@ -65,6 +65,7 @@ function showResults(predictions) {
 
     var bestResult = document.getElementById('best-result');
     bestResult.textContent = classLabels[classes[bestIdx]] + ' (' + (bestConf * 100).toFixed(1) + '%)';
+    if (bestConf < 0.6) { bestResult.textContent += ' - Low confidence'; }
 }
 
 function handleFile(file) {
