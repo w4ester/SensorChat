@@ -1,7 +1,42 @@
+# Python
 __pycache__/
 *.pyc
-*.h5
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
 venv/
+env/
+.env/
+
+# TensorFlow
+*.h5
+*.pb
+checkpoint
+*.ckpt*
+logs/
+events.out.*
+
+# TF.js model output (generated)
+web/model/
+
+# Training data (too large for git)
 data/train/
 data/validation/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
