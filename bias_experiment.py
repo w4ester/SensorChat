@@ -29,5 +29,45 @@ def classify_directory(model, test_dir):
         results[fname] = (CLASSES[best_idx], float(preds[best_idx]))
     return results
 
+def compare_models(diverse_path, biased_path, test_dir):
+    print()
+    print("=" * 60)
+    print("  ALGORITHMIC BIAS EXPERIMENT")
+    print("=" * 60)
+    print()
+
+    print("  Loading diverse model: {}".format(diverse_path))
+    diverse_model = load_model(diverse_path)
+
+    print("  Loading biased model:  {}".format(biased_path))
+    biased_model = load_model(biased_path)
+
+    diverse_results = classify_directory(diverse_model, test_dir)
+    biased_results = classify_directory(biased_model, test_dir)
+
+    agreements = 0
+    disagreements = 0
+
+    for fname in diverse_results:
+        d_class, d_conf = diverse_results[fname]
+        b_class, b_conf = biased_results.get(fname, ('???', 0.0))
+        if d_class == b_class:
+            agreements += 1
+        else:
+            disagreements += 1
+
+    total = agreements + disagreements
+    print()
+    print("  Agreement:    {}/{}".format(agreements, total))
+    print("  Disagreement: {}/{}".format(disagreements, total))
+    print()
+    print("=" * 60)
+
 if __name__ == '__main__':
-    print("Bias experiment - run with --diverse_model and --biased_model")
+    import argparse
+    parser = argparse.ArgumentParser(description="Bias Experiment")
+    parser.add_argument("--diverse_model", required=True)
+    parser.add_argument("--biased_model", required=True)
+    parser.add_argument("--test_dir", required=True)
+    args = parser.parse_args()
+    compare_models(args.diverse_model, args.biased_model, args.test_dir)
