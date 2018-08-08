@@ -45,12 +45,20 @@ def compare_models(diverse_path, biased_path, test_dir):
     diverse_results = classify_directory(diverse_model, test_dir)
     biased_results = classify_directory(biased_model, test_dir)
 
+    print()
+    print("  {:30s} {:20s} {:20s}".format("IMAGE", "DIVERSE MODEL", "BIASED MODEL"))
+    print("  " + "-" * 70)
+
     agreements = 0
     disagreements = 0
 
     for fname in diverse_results:
         d_class, d_conf = diverse_results[fname]
         b_class, b_conf = biased_results.get(fname, ('???', 0.0))
+        match = "  " if d_class == b_class else "!!"
+        print("  {:30s} {:15s} {:4.0%}  {:15s} {:4.0%}  {}".format(
+            fname[:30], d_class, d_conf, b_class, b_conf, match
+        ))
         if d_class == b_class:
             agreements += 1
         else:
