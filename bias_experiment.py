@@ -68,6 +68,19 @@ def compare_models(diverse_path, biased_path, test_dir):
     print()
     print("  Agreement:    {}/{}".format(agreements, total))
     print("  Disagreement: {}/{}".format(disagreements, total))
+    # Count false clears
+    false_clear = 0
+    for fname in biased_results:
+        b_class, _ = biased_results[fname]
+        d_class, _ = diverse_results[fname]
+        if b_class == 'clear_path' and d_class != 'clear_path':
+            false_clear += 1
+
+    if false_clear > 0:
+        print()
+        print("  FINDING: The biased model called {} images 'clear_path'".format(false_clear))
+        print("  that the diverse model identified as problems.")
+
     print()
     print("=" * 60)
 
