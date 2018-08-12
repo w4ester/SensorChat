@@ -80,7 +80,16 @@ def compare_models(diverse_path, biased_path, test_dir):
         print()
         print("  FINDING: The biased model called {} images 'clear_path'".format(false_clear))
         print("  that the diverse model identified as problems.")
+        print()
+        print("  This is the danger: an AI trained only on nice")
+        print("  neighborhoods learns to see everything as fine.")
+        print("  Communities with real problems become invisible.")
 
+    print()
+    print("  LESSON:")
+    print("  Training data is not neutral. Who collects the data,")
+    print("  where they collect it, and what they choose to include")
+    print("  determines whose problems the AI can see.")
     print()
     print("=" * 60)
 
