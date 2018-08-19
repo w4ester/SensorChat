@@ -27,3 +27,15 @@ python predict.py --image test.jpg
 - TensorFlow 1.9
 - Pillow
 - NumPy
+
+
+## The Bias Experiment
+
+What happens when the training data only includes photos from
+well-maintained neighborhoods?
+
+The model trained on diverse data correctly identifies broken sidewalks.
+The model trained only on nice infrastructure calls everything "clear path."
+
+This is the core lesson: training data determines whose problems the
+model can see.
