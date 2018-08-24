@@ -1,6 +1,34 @@
 """
-SensorChat - Training Script
-Transfer learning with MobileNetV2
+SensorChat - Transfer Learning Training Script
+
+Takes a MobileNetV2 model pre-trained on ImageNet and
+retrains the last layer to classify community accessibility
+barriers: broken sidewalks, blocked ramps, and clear paths.
+
+Transfer learning is the key insight. Instead of training
+from scratch (which needs millions of images), we take a
+model that already "understands" edges, textures, shapes,
+and objects from 1000 ImageNet categories. We freeze all
+that knowledge and just teach it our 3 new categories.
+
+~500 labeled images is enough because the model already
+knows HOW to see. We just teach it WHAT to look for.
+
+Data layout:
+  data/
+    train/
+      broken_sidewalk/    (~150 images)
+      blocked_ramp/       (~150 images)
+      clear_path/         (~200 images)
+    validation/
+      broken_sidewalk/    (~30 images)
+      blocked_ramp/       (~30 images)
+      clear_path/         (~40 images)
+
+Usage:
+    python train.py
+    python train.py --epochs 20
+    python train.py --data_dir ./data --output model.h5
 """
 
 import os
