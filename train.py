@@ -46,6 +46,12 @@ CLASSES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
 NUM_CLASSES = len(CLASSES)
 
 def build_model():
+    """Build transfer learning model.
+
+    1. Load MobileNetV2 pre-trained on ImageNet (no top layer)
+    2. Add our own classification head
+    3. Freeze the base so we only train our new layers
+    """
     base_model = MobileNetV2(
         weights='imagenet',
         include_top=False,
@@ -71,6 +77,13 @@ def build_model():
     return model
 
 def create_generators(data_dir):
+    """Set up data generators with augmentation.
+
+    Training data gets augmented (rotated, flipped, shifted)
+    to squeeze more learning out of our small dataset.
+    Validation data is NOT augmented - we want to test
+    on realistic images.
+    """
     train_datagen = ImageDataGenerator(
         rescale=1.0 / 255,
         rotation_range=20,
