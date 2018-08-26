@@ -114,7 +114,8 @@ def main():
     parser = argparse.ArgumentParser(description='SensorChat - Train accessibility classifier')
     parser.add_argument('--data_dir', default='./data')
     parser.add_argument('--epochs', type=int, default=15)
-    parser.add_argument('--output', default='model.h5')
+    parser.add_argument('--output', default='model.h5',
+                        help='Output model file')
     args = parser.parse_args()
 
     model = build_model()
