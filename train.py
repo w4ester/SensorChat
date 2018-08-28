@@ -112,8 +112,10 @@ def create_generators(data_dir):
 
 def main():
     parser = argparse.ArgumentParser(description='SensorChat - Train accessibility classifier')
-    parser.add_argument('--data_dir', default='./data')
-    parser.add_argument('--epochs', type=int, default=15)
+    parser.add_argument('--data_dir', default='./data',
+                        help='Path to data directory')
+    parser.add_argument('--epochs', type=int, default=15,
+                        help='Number of training epochs')
     parser.add_argument('--output', default='model.h5',
                         help='Output model file')
     args = parser.parse_args()
