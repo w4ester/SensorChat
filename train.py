@@ -40,10 +40,15 @@ from tensorflow.keras.models import Model
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
+
+# Image size required by MobileNetV2
 IMG_SIZE = 224
 BATCH_SIZE = 16
+
+# Our community categories
 CLASSES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
 NUM_CLASSES = len(CLASSES)
+
 
 def build_model():
     """Build transfer learning model.
@@ -52,12 +57,14 @@ def build_model():
     2. Add our own classification head
     3. Freeze the base so we only train our new layers
     """
+    # Load the pre-trained base
     base_model = MobileNetV2(
         weights='imagenet',
         include_top=False,
         input_shape=(IMG_SIZE, IMG_SIZE, 3)
     )
 
+    # Add custom classification head
     x = base_model.output
     x = GlobalAveragePooling2D()(x)
     x = Dense(1024, activation='relu')(x)
@@ -66,6 +73,8 @@ def build_model():
 
     model = Model(inputs=base_model.input, outputs=predictions)
 
+    # Freeze the base layers
+    # Don't erase the knowledge it already has
     for layer in base_model.layers:
         layer.trainable = False
 
@@ -74,7 +83,9 @@ def build_model():
         loss='categorical_crossentropy',
         metrics=['accuracy']
     )
+
     return model
+
 
 def create_generators(data_dir):
     """Set up data generators with augmentation.
@@ -92,53 +103,110 @@ def create_generators(data_dir):
         horizontal_flip=True,
         fill_mode='nearest'
     )
+
     val_datagen = ImageDataGenerator(rescale=1.0 / 255)
 
+    train_dir = os.path.join(data_dir, 'train')
+    val_dir = os.path.join(data_dir, 'validation')
+
     train_gen = train_datagen.flow_from_directory(
-        os.path.join(data_dir, 'train'),
+        train_dir,
         target_size=(IMG_SIZE, IMG_SIZE),
         batch_size=BATCH_SIZE,
         class_mode='categorical',
         classes=CLASSES
     )
+
     val_gen = val_datagen.flow_from_directory(
-        os.path.join(data_dir, 'validation'),
+        val_dir,
         target_size=(IMG_SIZE, IMG_SIZE),
         batch_size=BATCH_SIZE,
         class_mode='categorical',
         classes=CLASSES
     )
+
     return train_gen, val_gen
 
-def main():
-    parser = argparse.ArgumentParser(description='SensorChat - Train accessibility classifier')
-    parser.add_argument('--data_dir', default='./data',
-                        help='Path to data directory')
-    parser.add_argument('--epochs', type=int, default=15,
-                        help='Number of training epochs')
-    parser.add_argument('--output', default='model.h5',
-                        help='Output model file')
-    args = parser.parse_args()
+
+def train(data_dir, output_path, epochs):
+    """Run the training loop."""
+    print()
+    print("=" * 50)
+    print("  SensorChat - Training")
+    print("=" * 50)
+    print()
+    print("Categories: {}".format(CLASSES))
+    print("Epochs: {}".format(epochs))
+    print()
 
     model = build_model()
-    train_gen, val_gen = create_generators(args.data_dir)
+    print("Model built: MobileNetV2 + custom head")
+    print("Trainable parameters: {:,}".format(
+        sum(p.numpy().size for p in model.trainable_weights)
+    ))
+    print()
+
+    train_gen, val_gen = create_generators(data_dir)
+    print("Training samples: {}".format(train_gen.samples))
+    print("Validation samples: {}".format(val_gen.samples))
+    print()
 
     callbacks = [
-        EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True),
-        ModelCheckpoint(args.output, monitor="val_accuracy", save_best_only=True, verbose=1)
+        EarlyStopping(
+            monitor='val_loss',
+            patience=5,
+            restore_best_weights=True
+        ),
+        ModelCheckpoint(
+            output_path,
+            monitor='val_accuracy',
+            save_best_only=True,
+            verbose=1
+        )
     ]
 
-    model.fit_generator(
+    history = model.fit_generator(
         train_gen,
         steps_per_epoch=train_gen.samples // BATCH_SIZE,
-        epochs=args.epochs,
+        epochs=epochs,
         validation_data=val_gen,
         validation_steps=val_gen.samples // BATCH_SIZE,
         callbacks=callbacks
     )
 
-    model.save(args.output)
-    print("Saved to {}".format(args.output))
+    # Save final model
+    model.save(output_path)
+
+    # Print results
+    best_val_acc = max(history.history.get('val_accuracy', [0]))
+    print()
+    print("=" * 50)
+    print("  Training Complete")
+    print("=" * 50)
+    print("  Best validation accuracy: {:.1%}".format(best_val_acc))
+    print("  Model saved to: {}".format(output_path))
+    print()
+    print("  Next steps:")
+    print("  1. python predict.py --image test.jpg")
+    print("  2. python convert_to_tfjs.py (for browser)")
+    print("=" * 50)
+
+    return model
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='SensorChat - Train accessibility classifier')
+    parser.add_argument('--data_dir', default='./data',
+                        help='Path to data directory')
+    parser.add_argument('--output', default='model.h5',
+                        help='Output model file')
+    parser.add_argument('--epochs', type=int, default=15,
+                        help='Number of training epochs')
+
+    args = parser.parse_args()
+    train(args.data_dir, args.output, args.epochs)
+
 
 if __name__ == '__main__':
     main()
