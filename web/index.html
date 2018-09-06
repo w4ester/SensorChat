@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SensorChat - Accessibility Scanner</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: #1a1a2e;
@@ -15,18 +19,43 @@
             flex-direction: column;
             align-items: center;
         }
-        .header { text-align: center; padding: 30px 20px 20px; }
-        .header h1 { font-size: 28px; color: #e94560; margin-bottom: 8px; }
-        .header p { color: #888; font-size: 14px; }
-        .container { width: 100%; max-width: 500px; padding: 0 20px; }
+        .header {
+            text-align: center;
+            padding: 30px 20px 20px;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #e94560;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: #888;
+            font-size: 14px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 0 20px;
+        }
         .drop-zone {
             border: 2px dashed #e94560;
             border-radius: 12px;
             padding: 40px 20px;
             text-align: center;
             cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 20px;
         }
-        .drop-zone:hover { background: rgba(233, 69, 96, 0.1); }
+        .drop-zone:hover {
+            background: rgba(233, 69, 96, 0.1);
+        }
+        .drop-zone.active {
+            background: rgba(233, 69, 96, 0.2);
+            border-style: solid;
+        }
+        .drop-zone p {
+            margin: 10px 0;
+        }
         .btn {
             display: inline-block;
             background: #e94560;
@@ -36,18 +65,93 @@
             border-radius: 6px;
             font-size: 16px;
             cursor: pointer;
+            margin: 5px;
         }
-        #preview { display: none; width: 100%; max-height: 300px; object-fit: contain; border-radius: 8px; margin: 15px 0; }
-        .results { display: none; background: #16213e; border-radius: 12px; padding: 20px; margin: 20px 0; }
-        .result-item { display: flex; align-items: center; margin: 10px 0; }
-        .result-label { width: 140px; font-size: 14px; }
-        .result-bar-bg { flex: 1; height: 24px; background: #0f3460; border-radius: 4px; overflow: hidden; }
-        .result-bar { height: 100%; background: #e94560; border-radius: 4px; transition: width 0.5s; }
-        .result-pct { width: 50px; text-align: right; font-size: 14px; }
-        .status { text-align: center; color: #888; font-size: 13px; margin: 10px 0; }
-        input[type="file"] { display: none; }
-        .best-result { text-align: center; font-size: 20px; font-weight: bold; margin-top: 15px; padding-top: 15px; border-top: 1px solid #333; }
-        .footer { text-align: center; padding: 30px 20px; color: #555; font-size: 12px; }
+        .btn:hover {
+            background: #c73552;
+        }
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        #preview {
+            display: none;
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        #camera-view {
+            display: none;
+            width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .results {
+            display: none;
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .result-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .result-label {
+            width: 140px;
+            font-size: 14px;
+        }
+        .result-bar-bg {
+            flex: 1;
+            height: 24px;
+            background: #0f3460;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .result-bar {
+            height: 100%;
+            background: #e94560;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .result-pct {
+            width: 50px;
+            text-align: right;
+            font-size: 14px;
+        }
+        .best-result {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+        .status {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+        .loading {
+            color: #e94560;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #555;
+            font-size: 12px;
+        }
+        .controls {
+            text-align: center;
+            margin: 10px 0;
+        }
+        input[type="file"] {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -56,41 +160,59 @@
         <p>Accessibility Barrier Scanner</p>
         <p>Runs entirely in your browser. No uploads.</p>
     </div>
+
     <div class="container">
         <div id="status" class="status">Loading model...</div>
+
         <div id="drop-zone" class="drop-zone">
             <p>Drop an image here</p>
             <p>or</p>
-            <button class="btn" id="upload-btn">Choose Photo</button>
-            <button class="btn" id="camera-btn">Use Camera</button>
-            <input type="file" id="camera-input" accept="image/*" capture="environment">
+            <div class="controls">
+                <button class="btn" id="upload-btn">Choose Photo</button>
+                <button class="btn" id="camera-btn">Use Camera</button>
+            </div>
             <input type="file" id="file-input" accept="image/*">
+            <input type="file" id="camera-input" accept="image/*" capture="environment">
         </div>
-        <div class="controls" id="analyze-controls" style="display:none;"><button class="btn" id="analyze-btn">Analyze</button></div>
+
         <img id="preview" alt="Selected image">
+        <video id="camera-view" autoplay playsinline></video>
+
+        <div class="controls" id="analyze-controls" style="display:none;">
+            <button class="btn" id="analyze-btn">Analyze</button>
+        </div>
+
         <div class="results" id="results">
             <div class="result-item">
                 <span class="result-label">Blocked Ramp</span>
-                <div class="result-bar-bg"><div class="result-bar" id="bar-blocked_ramp"></div></div>
+                <div class="result-bar-bg">
+                    <div class="result-bar" id="bar-blocked_ramp"></div>
+                </div>
                 <span class="result-pct" id="pct-blocked_ramp">0%</span>
             </div>
             <div class="result-item">
                 <span class="result-label">Broken Sidewalk</span>
-                <div class="result-bar-bg"><div class="result-bar" id="bar-broken_sidewalk"></div></div>
+                <div class="result-bar-bg">
+                    <div class="result-bar" id="bar-broken_sidewalk"></div>
+                </div>
                 <span class="result-pct" id="pct-broken_sidewalk">0%</span>
             </div>
             <div class="result-item">
                 <span class="result-label">Clear Path</span>
-                <div class="result-bar-bg"><div class="result-bar" id="bar-clear_path"></div></div>
+                <div class="result-bar-bg">
+                    <div class="result-bar" id="bar-clear_path"></div>
+                </div>
                 <span class="result-pct" id="pct-clear_path">0%</span>
             </div>
             <div class="best-result" id="best-result"></div>
         </div>
     </div>
+
     <div class="footer">
         <p>SensorChat - Edge AI for Community Accessibility</p>
         <p>Model runs locally in your browser via TensorFlow.js</p>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@0.13.0/dist/tf.min.js"></script>
     <script src="script.js"></script>
 </body>
