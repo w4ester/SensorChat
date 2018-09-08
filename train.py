@@ -43,7 +43,7 @@ from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
 # Image size required by MobileNetV2
 IMG_SIZE = 224
-BATCH_SIZE = 16
+BATCH_SIZE = 32
 
 # Our community categories
 CLASSES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
