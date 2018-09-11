@@ -68,7 +68,7 @@ def build_model():
     x = base_model.output
     x = GlobalAveragePooling2D()(x)
     x = Dense(1024, activation='relu')(x)
-    x = Dropout(0.3)(x)
+    x = Dropout(0.5)(x)
     predictions = Dense(NUM_CLASSES, activation='softmax')(x)
 
     model = Model(inputs=base_model.input, outputs=predictions)
