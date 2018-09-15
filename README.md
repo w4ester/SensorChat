@@ -39,3 +39,11 @@ The model trained only on nice infrastructure calls everything "clear path."
 
 This is the core lesson: training data determines whose problems the
 model can see.
+
+## Hardware Notes
+
+- Training runs on CPU (slow but works) or GPU (much faster)
+- CUDA 9.0 required for GPU with TF 1.10 -- CUDA 9.1 will NOT work
+  (ask me how I know)
+- Inference runs on any device with a browser
+- Model size after conversion: ~14 MB
