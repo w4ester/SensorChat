@@ -40,6 +40,24 @@ The model trained only on nice infrastructure calls everything "clear path."
 This is the core lesson: training data determines whose problems the
 model can see.
 
+## Project Structure
+
+```
+train.py              Train the classifier
+predict.py            Classify a single image
+convert_to_tfjs.py    Convert .h5 model to TF.js format
+collect_data.py       Organize photos into splits
+bias_experiment.py    Compare diverse vs biased training data
+requirements.txt      Python dependencies
+web/
+  index.html          Browser-based scanner
+  script.js           TF.js inference logic
+  model/              Converted model files
+data/
+  train/              Training images by category
+  validation/         Validation images by category
+```
+
 ## Hardware Notes
 
 - Training runs on CPU (slow but works) or GPU (much faster)
