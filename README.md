@@ -40,6 +40,14 @@ The model trained only on nice infrastructure calls everything "clear path."
 This is the core lesson: training data determines whose problems the
 model can see.
 
+## Categories
+
+| Category | What It Looks Like | Why It Matters |
+|----------|-------------------|----------------|
+| Broken Sidewalk | Cracks, heaves, holes, missing sections | Trip hazard, wheelchair barrier |
+| Blocked Ramp | Objects/vehicles blocking curb ramps | Wheelchair users forced into street |
+| Clear Path | Smooth, unobstructed, accessible | Baseline "good" condition |
+
 ## Project Structure
 
 ```
