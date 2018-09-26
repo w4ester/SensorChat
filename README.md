@@ -73,3 +73,12 @@ data/
   (ask me how I know)
 - Inference runs on any device with a browser
 - Model size after conversion: ~14 MB
+
+## What I Learned
+
+1. Transfer learning is the great equalizer. You don't need Google's data budget.
+2. 500 photos beats 50,000 when you have a pre-trained base. Diversity matters more than quantity.
+3. Bias is a data problem, not an algorithm problem.
+4. Browser deployment removes every barrier. No app store, no install, no signup.
+5. CUDA version mismatches will waste an entire weekend.
+6. Students find accessibility issues in their own neighborhoods that the city has ignored for years.
