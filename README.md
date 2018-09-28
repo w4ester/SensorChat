@@ -82,3 +82,9 @@ data/
 4. Browser deployment removes every barrier. No app store, no install, no signup.
 5. CUDA version mismatches will waste an entire weekend.
 6. Students find accessibility issues in their own neighborhoods that the city has ignored for years.
+
+## Connections
+
+- **PowerStep** generated the energy. SensorChat uses it (phone battery for scanning).
+- **Smart Pillbox** was scheduled care. SensorChat is spatial care.
+- **Share-Your-Light** was community visibility. SensorChat is community infrastructure visibility.
