@@ -67,7 +67,7 @@ def build_model():
     # Add custom classification head
     x = base_model.output
     x = GlobalAveragePooling2D()(x)
-    x = Dense(512, activation='relu')(x)
+    x = Dense(1024, activation='relu')(x)
     x = Dropout(0.3)(x)
     predictions = Dense(NUM_CLASSES, activation='softmax')(x)
 
