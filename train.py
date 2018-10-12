@@ -97,7 +97,7 @@ def create_generators(data_dir):
     """
     train_datagen = ImageDataGenerator(
         rescale=1.0 / 255,
-        rotation_range=30,
+        rotation_range=20,
         width_shift_range=0.2,
         height_shift_range=0.2,
         horizontal_flip=True,
