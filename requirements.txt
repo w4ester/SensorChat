@@ -3,3 +3,8 @@ tensorflowjs==0.6.7
 Pillow==5.2.0
 numpy==1.14.5
 h5py==2.8.0
+
+# GPU Training Notes:
+# CUDA 9.0 is required for TF 1.10 GPU support
+# CUDA 9.1 will NOT work (cublas version mismatch)
+# cuDNN 7.0 for CUDA 9.0
