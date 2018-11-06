@@ -28,7 +28,7 @@ import argparse
 
 CATEGORIES = ['blocked_ramp', 'broken_sidewalk', 'clear_path']
 DATA_DIR = './data'
-DEFAULT_SPLIT = 0.8  # 80% train, 20% validation
+DEFAULT_SPLIT = 0.8
 
 
 def setup_directories():
