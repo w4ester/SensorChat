@@ -39,3 +39,6 @@ Recommended: 150+ images per category
 IMPORTANT: Do NOT include images of people's faces or
 identifying information. We're photographing infrastructure,
 not people.
+
+Minimum: 50 images per category
+Recommended: 150+ images per category
