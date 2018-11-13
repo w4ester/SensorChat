@@ -66,7 +66,7 @@ async function classify(imgElement) {
     statusEl.className = 'status loading';
 
     // Small delay so the UI updates
-    await new Promise(function(resolve) { setTimeout(resolve, 50); });
+    await new Promise(function(resolve) { setTimeout(resolve, 100); });
 
     var tensor = preprocessImage(imgElement);
     var predictions = model.predict(tensor);
