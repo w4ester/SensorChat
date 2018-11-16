@@ -85,7 +85,7 @@ cd web && python -m http.server 8000
 - CUDA 9.0 required for GPU with TF 1.10 -- CUDA 9.1 will NOT work
   (ask me how I know)
 - Inference runs on any device with a browser (phone, laptop, etc.)
-- Model size after conversion: ~14 MB (MobileNetV2 is designed for mobile)
+- Model size after conversion: ~14 MB (MobileNetV2 is designed for mobile) (MobileNetV2 is designed for mobile)
 
 ## Categories
 
